@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { EnterpriseUpsell } from '@/components/common/EnterpriseUpsell';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { localizeSectionName } from '@/lib/schemaLocalization';
 import { useUIStore } from '@/stores/uiStore';
 import { useAccountStore } from '@/stores/accountStore';
 import { useSchemaStore } from '@/stores/schemaStore';
@@ -264,6 +265,7 @@ export function Sidebar() {
   const setSidebarOpen = useUIStore((s) => s.setSidebarOpen);
   const schema = useSchemaStore((s) => s.schema);
   const edition = useAccountStore((s) => s.edition);
+  const locale = useAccountStore((s) => s.locale);
   const hasObjectPermission = useAccountStore((s) => s.hasObjectPermission);
   const hasPermission = useAccountStore((s) => s.hasPermission);
   const [upsellOpen, setUpsellOpen] = useState(false);
@@ -345,7 +347,7 @@ export function Sidebar() {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={target.name}
+                        aria-label={localizeSectionName(target.name, locale)}
                         aria-current={isActive ? 'page' : undefined}
                         onClick={() => handleSectionClick(target)}
                         className={cn('h-9 w-9', isActive && 'bg-accent text-accent-foreground')}
@@ -353,7 +355,7 @@ export function Sidebar() {
                         {Icon ? <Icon className="h-4 w-4" /> : <LucideIcons.Circle className="h-4 w-4" />}
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent side="top">{target.name}</TooltipContent>
+                    <TooltipContent side="top">{localizeSectionName(target.name, locale)}</TooltipContent>
                   </Tooltip>
                 );
               })}

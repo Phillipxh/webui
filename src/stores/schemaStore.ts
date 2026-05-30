@@ -5,6 +5,8 @@
  */
 
 import { create } from 'zustand';
+import type { SupportedLocale } from '@/i18n';
+import { localizeSectionName } from '@/lib/schemaLocalization';
 import type { Schema, LayoutSubItem } from '@/types/schema';
 
 export interface SearchIndexEntry {
@@ -24,10 +26,13 @@ interface SchemaState {
   viewToSection: Record<string, string>;
   searchIndex: SearchIndexEntry[];
 
-  setSchema: (schema: Schema) => void;
+  setSchema: (schema: Schema, locale: SupportedLocale) => void;
 }
 
-function walkLayouts(schema: Schema): { viewToSection: Record<string, string>; linkEntries: SearchIndexEntry[] } {
+function walkLayouts(
+  schema: Schema,
+  locale: SupportedLocale,
+): { viewToSection: Record<string, string>; linkEntries: SearchIndexEntry[] } {
   const viewToSection: Record<string, string> = {};
   const linkEntries: SearchIndexEntry[] = [];
 
@@ -52,6 +57,7 @@ function walkLayouts(schema: Schema): { viewToSection: Record<string, string>; l
 
   for (const layout of schema.layouts) {
     const sectionName = layout.name;
+    const sectionLabel = localizeSectionName(layout.name, locale);
     for (const item of layout.items) {
       if ('link' in item) {
         if (!(item.link.viewName in viewToSection)) {
@@ -61,12 +67,12 @@ function walkLayouts(schema: Schema): { viewToSection: Record<string, string>; l
           text: item.link.name,
           type: 'link',
           viewName: item.link.viewName,
-          section: sectionName,
-          breadcrumb: `${sectionName} > ${item.link.name}`,
+          section: sectionLabel,
+          breadcrumb: `${sectionLabel} > ${item.link.name}`,
           icon: item.link.icon,
         });
       } else if ('container' in item) {
-        visit(item.container.items, sectionName, `${sectionName} > ${item.container.name}`);
+        visit(item.container.items, sectionName, `${sectionLabel} > ${item.container.name}`);
       }
     }
   }
@@ -78,6 +84,7 @@ function buildSearchIndex(
   schema: Schema,
   viewToSection: Record<string, string>,
   linkEntries: SearchIndexEntry[],
+  locale: SupportedLocale,
 ): SearchIndexEntry[] {
   const entries: SearchIndexEntry[] = [...linkEntries];
 
@@ -108,7 +115,7 @@ function buildSearchIndex(
 
   for (const [name, obj] of Object.entries(schema.objects)) {
     if (obj.type !== 'view' && obj.description) {
-      const section = viewToSection[name] ?? '';
+      const section = localizeSectionName(viewToSection[name] ?? '', locale);
       const display = displayNameFor(name);
       entries.push({
         text: obj.description,
@@ -123,7 +130,7 @@ function buildSearchIndex(
 
   for (const [formKey, form] of Object.entries(schema.forms)) {
     const viewName = formKey;
-    const section = viewToSection[viewName] ?? '';
+    const section = localizeSectionName(viewToSection[viewName] ?? '', locale);
     const display = displayNameFor(viewName);
 
     for (const formSection of form.sections) {
@@ -163,9 +170,9 @@ export const useSchemaStore = create<SchemaState>()((set) => ({
   viewToSection: {},
   searchIndex: [],
 
-  setSchema: (schema) => {
-    const { viewToSection, linkEntries } = walkLayouts(schema);
-    const searchIndex = buildSearchIndex(schema, viewToSection, linkEntries);
+  setSchema: (schema, locale) => {
+    const { viewToSection, linkEntries } = walkLayouts(schema, locale);
+    const searchIndex = buildSearchIndex(schema, viewToSection, linkEntries, locale);
     set({
       schema,
       isLoaded: true,

@@ -23,6 +23,7 @@ import {
 import Logo from '@/components/common/Logo';
 import { EnterpriseUpsell } from '@/components/common/EnterpriseUpsell';
 import { findFirstAccessibleLinkInLayout, findFirstVisibleLinkInLayout, visibleLayouts } from '@/lib/layout';
+import { localizeSectionName } from '@/lib/schemaLocalization';
 import { useUIStore } from '@/stores/uiStore';
 import { useAuthStore } from '@/stores/authStore';
 import { buildEndSessionUrl, getPostLogoutRedirectUri } from '@/services/auth/oauth';
@@ -50,6 +51,7 @@ export function TopBar() {
   const switchAccount = useAuthStore((s) => s.switchAccount);
   const logout = useAuthStore((s) => s.logout);
   const edition = useAccountStore((s) => s.edition);
+  const locale = useAccountStore((s) => s.locale);
   const hasObjectPermission = useAccountStore((s) => s.hasObjectPermission);
   const hasPermission = useAccountStore((s) => s.hasPermission);
   const schema = useSchemaStore((s) => s.schema);
@@ -126,7 +128,7 @@ export function TopBar() {
                         }}
                       >
                         <Icon className="mr-2 h-4 w-4" />
-                        {layout.name}
+                        {localizeSectionName(layout.name, locale)}
                       </DropdownMenuItem>
                     );
                   })}
