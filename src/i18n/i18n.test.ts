@@ -54,7 +54,7 @@ describe('i18n resources', () => {
     expect(refineSchemaText('de-DE', 'Queued', deSchema.Queued)).toBe('In Warteschlange');
     expect(refineSchemaText('de-DE', 'SPF none', deSchema['SPF none'])).toBe('SPF: kein Ergebnis');
     expect(deSchema.Storage).toBe('Storage');
-    expect(deSchema['Asia/Oral']).toBe('Asia/Oral');
+    expect(deSchema['Asia/Oral']).toBe('Kasachstan (Oral)');
   });
 
   it('rewrites action and permission labels in idiomatic German', () => {
