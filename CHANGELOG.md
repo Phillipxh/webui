@@ -2,7 +2,17 @@
 
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 
-## [1.0.5] - 2026-05-XX
+## [1.0.6] - 2026-07-28
+
+### Added
+- WebUI version is now displayed when hovering over the logo.
+
+### Changed
+
+### Fixed
+- Properly serialize `date` filters when applying them to the list filter.
+
+## [1.0.5] - 2026-06-21
 
 ### Added
 
@@ -10,6 +20,7 @@ All notable changes to this project will be documented in this file. This projec
 
 ### Fixed
 - Redirect to `/login` when there is no refresh token.
+- Include required JMAP capabilities in `using`.
 - Default scopes omit `offline_access`.
 
 ## [1.0.4] - 2026-05-11
